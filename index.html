@@ -5,250 +5,273 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Café Lulú | Panel</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#151515;--panel:#202020;--orange:#f28a27;--muted:#aaa;--line:#353535}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;background:var(--orange);color:#171717;font-weight:bold}
-button.secondary{background:#393939;color:white}
-button.danger{background:#9e3434;color:white}
-input,select,textarea{background:#292929;color:white;border:1px solid #444;border-radius:8px;padding:11px;width:100%;margin:5px 0 12px}
-.login{max-width:390px;margin:12vh auto;padding:25px;background:var(--panel);border-radius:16px}
-.login h1{color:var(--orange)}
-header{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
-header h2{margin:0;color:var(--orange)}
-nav{display:flex;gap:7px;padding:12px;overflow-x:auto;background:#1c1c1c}
-nav button{white-space:nowrap;background:#303030;color:#fff}
-nav button.active{background:var(--orange);color:#171717}
-main{padding:18px;max-width:1100px;margin:auto}
-h2.section{margin-top:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:12px}
-.card h3{margin-top:0}
-.muted{color:var(--muted);font-size:13px}
-.big{font-size:26px;font-weight:bold;color:var(--orange)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-hr{border:0;border-top:1px solid var(--line);margin:15px 0}
-.hidden{display:none!important}
-label{font-size:13px;color:#ccc}
-.notice{padding:12px;background:#30281f;border-radius:8px;color:#ffc27e;margin:12px 0}
-table{width:100%;border-collapse:collapse}
-td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
-.small{font-size:12px}
-@media(max-width:550px){header{align-items:flex-start}main{padding:12px}nav{padding:8px}}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f5f5;
+  color: #292929;
+}
+
+header {
+  background: #ed7b24;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 28px;
+}
+
+header p {
+  margin-top: 6px;
+}
+
+.container {
+  display: flex;
+  min-height: calc(100vh - 90px);
+}
+
+nav {
+  width: 210px;
+  background: #292929;
+  padding: 20px 12px;
+}
+
+nav button {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin-bottom: 9px;
+  border: none;
+  border-radius: 8px;
+  background: #393939;
+  color: white;
+  text-align: left;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+nav button:hover,
+nav button.active {
+  background: #ed7b24;
+}
+
+main {
+  flex: 1;
+  padding: 25px;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+h2 {
+  margin-bottom: 20px;
+  font-size: 25px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #00000010;
+}
+
+.card strong {
+  display: block;
+  font-size: 27px;
+  color: #ed7b24;
+  margin-top: 12px;
+}
+
+.tables {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 15px;
+}
+
+.table {
+  background: white;
+  padding: 25px 12px;
+  border-radius: 12px;
+  text-align: center;
+  border: 2px solid #ddd;
+}
+
+.table span {
+  display: block;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.free {
+  color: #168b48;
+  font-weight: bold;
+}
+
+.occupied {
+  color: #d66b20;
+  font-weight: bold;
+}
+
+.notice {
+  background: #fff0df;
+  border-left: 5px solid #ed7b24;
+  padding: 16px;
+  border-radius: 8px;
+  margin-top: 20px;
+}
+
+@media(max-width:600px) {
+  .container {
+    display: block;
+  }
+
+  nav {
+    width: 100%;
+    display: flex;
+    overflow-x: auto;
+    gap: 7px;
+    padding: 10px;
+  }
+
+  nav button {
+    min-width: 110px;
+    margin: 0;
+    text-align: center;
+  }
+
+  main {
+    padding: 18px;
+  }
+}
 </style>
 </head>
+
 <body>
 
-<div id="login" class="login">
-<h1>☕ Café Lulú</h1>
-<p>Panel de administración</p>
-<label>Correo electrónico</label>
-<input id="email" type="email" placeholder="Tu correo">
-<label>Contraseña</label>
-<input id="password" type="password" placeholder="Tu contraseña">
-<button onclick="login()">Ingresar al panel</button>
-<p id="loginMsg" class="muted"></p>
-</div>
-
-<div id="app" class="hidden">
 <header>
-<h2>☕ Café Lulú</h2>
-<button class="secondary" onclick="logout()">Salir</button>
+  <h1>☕ CAFÉ LULÚ</h1>
+  <p>Panel de administración</p>
 </header>
-<nav id="nav">
-<button class="active" onclick="show('nuevo',this)">Nuevo pedido</button>
-<button onclick="show('preparar',this)">Por preparar</button>
-<button onclick="show('historial',this)">Historial</button>
-<button onclick="show('caja',this)">Caja</button>
-<button onclick="show('productos',this)">Productos</button>
-<button onclick="show('mesas',this)">Mesas</button>
-<button onclick="show('estadisticas',this)">Estadísticas</button>
+
+<div class="container">
+
+<nav>
+  <button class="active" onclick="showPage('inicio',this)">🏠 Inicio</button>
+  <button onclick="showPage('pedidos',this)">📋 Pedidos</button>
+  <button onclick="showPage('mesas',this)">🪑 Mesas</button>
+  <button onclick="showPage('productos',this)">☕ Productos</button>
+  <button onclick="showPage('caja',this)">💰 Caja</button>
 </nav>
+
 <main>
-<section id="nuevo">
-<h2 class="section">Nuevo pedido</h2>
-<div class="card">
-<label>Tipo de pedido</label>
-<select id="tipoPedido" onchange="toggleMesa()">
-<option value="dine_in">Para consumir en el local</option>
-<option value="takeaway">Para llevar</option>
-</select>
-<div id="mesaField">
-<label>Mesa</label>
-<select id="mesaPedido"></select>
-</div>
-<label>Medio de pago</label>
-<select id="pagoNuevo">
-<option value="Efectivo">Efectivo</option>
-<option value="Mercado Pago">Mercado Pago</option>
-</select>
-</div>
-<div class="card">
-<h3>Productos</h3>
-<input id="buscarProducto" placeholder="Buscar producto..." oninput="renderCatalog()">
-<div id="catalogo"></div>
-</div>
-<div class="card">
-<h3>Pedido actual</h3>
-<div id="carrito"></div>
-<hr>
-<div class="row"><strong>Total</strong><span class="big" id="totalCarrito">$0</span></div>
-<button onclick="confirmarPedido()">Confirmar pedido</button>
-<p id="pedidoMsg" class="muted"></p>
-</div>
+
+<section id="inicio" class="page active">
+  <h2>¡Bienvenido a Café Lulú!</h2>
+
+  <div class="cards">
+    <div class="card">
+      Pedidos de hoy
+      <strong>0</strong>
+    </div>
+
+    <div class="card">
+      Mesas
+      <strong>5</strong>
+    </div>
+
+    <div class="card">
+      Ventas del día
+      <strong>$0</strong>
+    </div>
+  </div>
+
+  <div class="notice">
+    <b>Panel de Café Lulú</b>
+    <p>Desde acá podrás administrar pedidos, mesas, productos y caja.</p>
+  </div>
 </section>
 
-<section id="preparar" class="hidden">
-<h2 class="section">Por preparar</h2>
-<div id="listaPreparar"></div>
+<section id="pedidos" class="page">
+  <h2>📋 Pedidos</h2>
+  <div class="card">
+    <p>No hay pedidos por el momento.</p>
+  </div>
 </section>
 
-<section id="historial" class="hidden">
-<h2 class="section">Historial de pedidos</h2>
-<input id="buscarHistorial" placeholder="Buscar pedido..." oninput="renderHistory()">
-<select id="filtroHistorial" onchange="renderHistory()">
-<option value="">Todos los pedidos</option>
-<option value="qr">QR</option>
-<option value="bar">Barra</option>
-</select>
-<div id="listaHistorial"></div>
+<section id="mesas" class="page">
+  <h2>🪑 Nuestras 5 mesas</h2>
+
+  <div class="tables">
+    <div class="table"><span>🪑</span>Mesa 1<p class="free">Libre</p></div>
+    <div class="table"><span>🪑</span>Mesa 2<p class="free">Libre</p></div>
+    <div class="table"><span>🪑</span>Mesa 3<p class="free">Libre</p></div>
+    <div class="table"><span>🪑</span>Mesa 4<p class="free">Libre</p></div>
+    <div class="table"><span>🪑</span>Mesa 5<p class="free">Libre</p></div>
+  </div>
 </section>
 
-<section id="caja" class="hidden">
-<h2 class="section">Caja</h2>
-<div class="grid">
-<div class="card"><div class="muted">Efectivo de hoy</div><div class="big" id="cajaEfectivo">$0</div></div>
-<div class="card"><div class="muted">Mercado Pago de hoy</div><div class="big" id="cajaMP">$0</div></div>
-<div class="card"><div class="muted">Total del día</div><div class="big" id="cajaTotal">$0</div></div>
-</div>
-<div class="card">
-<h3>Movimientos del día</h3>
-<div id="movimientos"></div>
-<hr>
-<button onclick="cerrarCaja()">Cerrar día y guardar resumen</button>
-<p id="cierreMsg" class="muted"></p>
-</div>
-<div class="card">
-<h3>Cierres anteriores</h3>
-<div id="cierres"></div>
-</div>
+<section id="productos" class="page">
+  <h2>☕ Productos</h2>
+
+  <div class="cards">
+    <div class="card">Espresso<strong>$2.500</strong></div>
+    <div class="card">Cappuccino<strong>$3.500</strong></div>
+    <div class="card">Latte<strong>$3.500</strong></div>
+    <div class="card">Medialuna<strong>$1.500</strong></div>
+  </div>
 </section>
 
-<section id="productos" class="hidden">
-<h2 class="section">Productos</h2>
-<div class="card">
-<h3 id="formProductoTitulo">Agregar producto</h3>
-<input type="hidden" id="productoId">
-<label>Nombre</label><input id="productoNombre" placeholder="Nombre del producto">
-<label>Categoría</label>
-<select id="productoCategoria">
-<option>Cafés</option><option>Bebidas</option><option>Comida</option><option>Pastelería</option><option>Otros</option>
-</select>
-<label>Descripción</label><input id="productoDescripcion">
-<label>Precio</label><input id="productoPrecio" type="number" min="0">
-<label>Stock disponible</label><input id="productoStock" type="number" min="0" value="10">
-<div class="actions">
-<button onclick="guardarProducto()">Guardar producto</button>
-<button class="secondary" onclick="limpiarProducto()">Cancelar</button>
-</div>
-<p id="productoMsg" class="muted"></p>
-</div>
-<div id="listaProductos"></div>
+<section id="caja" class="page">
+  <h2>💰 Caja</h2>
+
+  <div class="cards">
+    <div class="card">Efectivo<strong>$0</strong></div>
+    <div class="card">Mercado Pago<strong>$0</strong></div>
+    <div class="card">Total<strong>$0</strong></div>
+  </div>
 </section>
 
-<section id="mesas" class="hidden">
-<h2 class="section">Mesas</h2>
-<div id="listaMesas" class="grid"></div>
-</section>
-
-<section id="estadisticas" class="hidden">
-<h2 class="section">Estadísticas</h2>
-<div class="card">
-<label>Período</label>
-<select id="periodoStats" onchange="renderStats()">
-<option value="today">Hoy</option>
-<option value="week">Esta semana</option>
-<option value="month">Este mes</option>
-</select>
-<div class="grid">
-<div><div class="muted">Facturación</div><div class="big" id="statsTotal">$0</div></div>
-<div><div class="muted">Pedidos</div><div class="big" id="statsPedidos">0</div></div>
-<div><div class="muted">Productos vendidos</div><div class="big" id="statsUnidades">0</div></div>
-</div>
-</div>
-<div class="grid">
-<div class="card"><h3>Origen de pedidos</h3><div id="statsOrigen"></div></div>
-<div class="card"><h3>Productos más pedidos</h3><div id="statsProductos"></div></div>
-</div>
-</section>
 </main>
 </div>
 
 <script>
-const SUPABASE_URL="https://ffuwcmrbmxbpychmmmnh.supabase.co";
-const SUPABASE_KEY="sb_publishable_TeWwf0JHPkf_IHUyKbzAKw_wooF4HJp";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+function showPage(page,button) {
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+  });
 
-let products=[],tables=[],orders=[],items=[],cart={};
-let currentUser=null;
+  document.querySelectorAll('nav button').forEach(b => {
+    b.classList.remove('active');
+  });
 
-const money=n=>"$"+Number(n||0).toLocaleString("es-AR");
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const today=()=>new Date().toLocaleDateString("en-CA");
-const dateOf=o=>new Date(o.created_at).toLocaleDateString("en-CA");
+  document.getElementById(page).classList.add('active');
+  button.classList.add('active');
+}
+</script>
 
-async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const msg=document.getElementById("loginMsg");
- msg.textContent="Ingresando...";
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){msg.textContent="No se pudo ingresar: "+error.message;return;}
- currentUser=data.user;
- await startApp();
-}
-async function logout(){await db.auth.signOut();location.reload();}
-async function startApp(){
- document.getElementById("login").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
- await loadAll();
-}
-async function loadAll(){
- const results=await Promise.all([
- db.from("products").select("*").order("name"),
- db.from("cafe_tables").select("*").order("table_number"),
- db.from("orders").select("*").order("created_at",{ascending:false}),
- db.from("order_items").select("*").order("created_at",{ascending:false})
- ]);
- for(let i=0;i<results.length;i++){
-  if(results[i].error){alert("Error cargando datos: "+results[i].error.message);return;}
- }
- products=results[0].data||[];
- tables=results[1].data||[];
- orders=results[2].data||[];
- items=results[3].data||[];
- renderAll();
-}
-function renderAll(){
- renderCatalog();renderCart();renderProducts();renderTables();
- renderPreparing();renderHistory();renderCash();renderStats();
-}
-function show(id,btn){
- document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- btn.classList.add("active");renderAll();
-}
-function toggleMesa(){document.getElementById("mesaField").style.display=document.getElementById("tipoPedido").value==="dine_in"?"block":"none";}
-function renderCatalog(){
- const q=document.getElementById("buscarProducto").value.toLowerCase();
- const list=products.filter(p=>p.name.toLowerCase().includes(q));
- document.getElementById("catalogo").innerHTML=list.map(p=>`
- <div class="row" style="padding:9px 0;border-bottom:1px solid #383838">
+</body>
+</html>lid #383838">
  <div><b>${esc(p.name)}</b><div class="muted">${esc(p.category)} · ${money(p.price)}</div></div>
  ${p.is_available&&p.stock_quantity>0?`<button onclick="addCart(${p.id})">Agregar</button>`:'<span class="muted">AGOTADO</span>'}
  </div>`).join("")||"No hay productos.";
